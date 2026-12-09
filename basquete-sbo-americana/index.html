@@ -1,0 +1,129 @@
+f<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Basquete SBO & Americana</title>
+    <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+    <header class="topbar">
+        <h1>🏀 Basquete SBO & Americana 🏀</h1>
+        <nav class="tabs">
+            <button class="tab-btn active" data-tab="tab-mapa">🗺️ Mapa</button>
+            <button class="tab-btn" data-tab="tab-agenda">📅 Jogos & Reservas</button>
+            <bu<button class="tab-btn" data-tab="tab-chat">💬 Chat & Dicas</button>
+        </nav>
+    </header>
+
+    <!-- BARRA DE USUÁRIO LOGADO / LOGIN -->
+    <div id="auth-bar" class="auth-bar">
+        <img id="user-avatar" class="avatar" style="display: none;" alt="Foto de perfil" />
+        <span id="user-info">Você não está logado.</span>
+        <button id="open-auth-btn" class="btn-confirm">Entrar / Cadastrar</button>
+        <button id="logout-btn" class="btn-confirm" style="display: none; background-color: #555;">Sair</button>
+    </div>
+
+    <!-- MODAL DE LOGIN / CADASTRO -->
+    <div id="auth-modal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <span id="close-auth-btn" class="close-btn">&times;</span>
+            <h2 id="auth-title">Entrar ou Cadastrar</h2>
+            <form id="auth-form" class="card-form" style="flex-direction: column;">
+                <input type="file" id="auth-avatar" accept="image/*" />
+                <input type="text" id="auth-name" placeholder="Seu nome (para cadastro)" />
+                <input type="text" id="auth-contact" placeholder="E-mail ou Celular (ex: 19999999999)" required />
+                <input type="password" id="auth-password" placeholder="Senha" required />
+                <button type="submit">Continuar</button>
+            </form>
+            <p style="font-size: 0.85rem; color: #666;">
+                Se o e-mail/celular ainda não tiver conta, criaremos uma automaticamente para você!
+            </p>
+        </div>
+    </div>
+
+    <main class="content">
+        <!-- ABA 1: Mapa -->
+        <section id="tab-mapa" class="tab-panel active">
+            <div class="map-layout">
+                <aside class="courts-sidebar">
+                    <h2>Quadras da Região</h2>
+                    <ul id="courts-list"></ul>
+                </aside>
+                <div id="map"></div>
+            </div>
+        </section>
+
+        <!-- ABA 2: JOGOS & RESERVAS -->
+        <section id="tab-agenda" class="tab-panel">
+            <h2>📅 Marcar Jogo / Reservar Horário</h2>
+            <form id="booking-form" class="card-form">
+                <input type="text" id="booking-player" placeholder="Seu nome" required />
+                <select id="booking-court" required></select>
+                <input type="date" id="booking-date" required />
+                <input type="time" id="booking-time" required />
+                <button type="submit">Criar Horário</button>
+            </form>
+            <div id="bookings-list" class="cards-grid"></div>
+        </section>
+
+        <!-- ABA 3: CHAT & DICAS -->
+        <section id="tab-chat" class="tab-panel">
+            <h2>💬 Chat da Galera & Troca de Dicas</h2>
+            <div class="chat-box">
+                <div id="chat-messages" class="chat-messages"></div>
+                <form id="chat-form" class="chat-form">
+                    <input type="text" id="chat-author" placeholder="Seu nome" required />
+                    <select id="chat-category">
+                        <option value="Jogo">🏀 Marcar Jogo</option>
+                        <option value="Dica">💡 Dica / Treino</option>
+                        <option value="Geral">💬 Geral</option>
+                    </select>
+                    <input type="text" id="chat-text" placeholder="Escreva sua mensagem ou dica..." required />
+                    <button type="submit">Enviar</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- ABA 4: Fotos, Lances & Vídeos de Treino -->
+        <section id="tab-midia" class="tab-panel">
+            <h2>📸 Fotos, Lances & Vídeos de Treino</h2>
+            <form id="media-form" class="card-form">
+                <input type="text" id="media-author" placeholder="Seu nome" required />
+                <input type="text" id="media-title" placeholder="Título (ex: Meu arremesso de 3)" required />
+                <input type="file" id="media-file" accept="image/*,video/*" />
+                <input type="url" id="media-url" placeholder="Ou cole um link do YouTube / foto" />
+                <button type="submit">Publicar</button>
+            </form>
+            <div id="media-gallery" class="cards-grid"></div>
+        </section>
+    </main>
+
+      <!-- Firebase SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyCfUvP-BxCApHZF37Mh2168-as0fbBzo4E",
+      authDomain: "basquete-sbo-americana.firebaseapp.com",
+      projectId: "basquete-sbo-americana",
+      storageBucket: "basquete-sbo-americana.firebasestorage.app",
+      messagingSenderId: "67821086837",
+      appId: "1:67821086837:web:23992ee2865257dbc6703c"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+  </script>
+
+  <script src="app.js"></script>
+
+    <script src="app.js"></script>
+    <script async
+        src="https://maps.googleapis.com/maps/api/js?key=AIzaSyDJDT0tixctYEyURZjHAbP_U7VfZx0V32M&callback=initMap"></script>
+</body>
+
+</html>
