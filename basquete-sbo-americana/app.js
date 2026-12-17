@@ -49,7 +49,25 @@ function initMap() {
     });
 
     marker.addListener("click", () => {
-      infoWindow.setContent(`<strong>🏀 ${court.name}</strong><br>${court.city}`);
+      const courtBookings = bookings.filter((b) => b.court === court.name);
+
+      let bookingsHtml = "<p style='margin-top:6px; color:#666;'>Nenhum jogo marcado ainda.</p>";
+      if (courtBookings.length > 0) {
+        bookingsHtml =
+          "<ul style='margin-top:6px; padding-left:16px;'>" +
+          courtBookings
+            .map((b) => `<li><strong>${b.date} às ${b.time}</strong> — ${b.players.length} pessoa(s) (${b.organizer})</li>`)
+            .join("") +
+          "</ul>";
+      }
+
+      infoWindow.setContent(`
+        <div style="max-width: 240px;">
+          <strong>🏀 ${court.name}</strong><br>
+          <small>${court.city}</small>
+          ${bookingsHtml}
+        </div>
+      `);
       infoWindow.open(map, marker);
     });
 
@@ -102,12 +120,20 @@ function renderBookings() {
     card.className = "card";
     const isOwner = currentUser && booking.ownerUid === currentUser.uid;
 
+    const avatarHtml = booking.organizerAvatar
+      ? `<img src="${booking.organizerAvatar}" class="avatar" alt="${booking.organizer}" />`
+      : "";
+
     card.innerHTML = `
       <h3>🏀 ${booking.court}</h3>
       <p><strong>Data:</strong> ${booking.date} às ${booking.time}</p>
-      <p><strong>Organizador:</strong> ${booking.organizer}</p>
-      <p><strong>Confirmados (${booking.players.length}):</strong> ${booking.players.join(", ")}</p>
+      <div style="display: flex; align-items: center; gap: 8px;">
+        ${avatarHtml}
+        <span><strong>Organizador:</strong> ${booking.organizer}</span>
+      </div>
+      <p><strong>👥 ${booking.players.length} pessoa(s) agendada(s):</strong> ${booking.players.join(", ")}</p>
       <button class="btn-confirm" onclick="confirmPresence(${index})">✅ Eu vou!</button>
+      ${isOwner ? `<button class="btn-confirm" style="background-color: #0275d8;" onclick="editBooking(${index})">✏️ Editar</button>` : ""}
       ${isOwner ? `<button class="btn-confirm" style="background-color: #d9534f;" onclick="deleteBooking(${index})">🗑️ Excluir</button>` : ""}
     `;
 
@@ -119,6 +145,18 @@ window.confirmPresence = function (index) {
   const playerName = currentUser ? currentUser.name : prompt("Digite seu nome para confirmar presença:");
   if (playerName && playerName.trim() !== "") {
     bookings[index].players.push(playerName.trim());
+    saveBookings();
+    renderBookings();
+  }
+};
+
+window.editBooking = function (index) {
+  const newDate = prompt("Nova data (AAAA-MM-DD):", bookings[index].date);
+  const newTime = prompt("Novo horário (HH:MM):", bookings[index].time);
+
+  if (newDate && newTime) {
+    bookings[index].date = newDate.trim();
+    bookings[index].time = newTime.trim();
     saveBookings();
     renderBookings();
   }
@@ -142,6 +180,7 @@ if (bookingForm) {
 
     bookings.push({
       organizer,
+      organizerAvatar: currentUser && currentUser.avatar ? currentUser.avatar : null,
       ownerUid: currentUser ? currentUser.uid : null,
       court,
       date,
@@ -268,32 +307,69 @@ if (mediaForm) {
   });
 }
 
-// 8. LOGIN ONLINE COM FIREBASE AUTH
+// 8. LOGIN, NOVO CADASTRO E RECUPERAÇÃO DE SENHA (FIREBASE AUTH)
+const modeLoginBtn = document.getElementById("mode-login-btn");
+const modeRegisterBtn = document.getElementById("mode-register-btn");
+const registerFields = document.getElementById("register-fields");
+const authSubmitBtn = document.getElementById("auth-submit-btn");
+const forgotPasswordBtn = document.getElementById("forgot-password-btn");
+
+let isRegisterMode = false;
+
+function setAuthMode(register) {
+  isRegisterMode = register;
+  if (register) {
+    modeRegisterBtn.classList.add("active");
+    modeLoginBtn.classList.remove("active");
+    registerFields.style.display = "flex";
+    authSubmitBtn.textContent = "Criar Conta";
+    forgotPasswordBtn.style.display = "none";
+  } else {
+    modeLoginBtn.classList.add("active");
+    modeRegisterBtn.classList.remove("active");
+    registerFields.style.display = "none";
+    authSubmitBtn.textContent = "Entrar";
+    forgotPasswordBtn.style.display = "inline-block";
+  }
+}
+
+if (modeLoginBtn) modeLoginBtn.addEventListener("click", () => setAuthMode(false));
+if (modeRegisterBtn) modeRegisterBtn.addEventListener("click", () => setAuthMode(true));
+
 function updateAuthUI() {
   if (userInfo && openAuthBtn && logoutBtn) {
     if (currentUser) {
       userInfo.textContent = `Logado como: ${currentUser.name}`;
       openAuthBtn.style.display = "none";
       logoutBtn.style.display = "inline-block";
+      if (userAvatar && currentUser.avatar) {
+        userAvatar.src = currentUser.avatar;
+        userAvatar.style.display = "inline-block";
+      } else if (userAvatar) {
+        userAvatar.style.display = "none";
+      }
     } else {
       userInfo.textContent = "Você não está logado.";
       openAuthBtn.style.display = "inline-block";
       logoutBtn.style.display = "none";
+      if (userAvatar) userAvatar.style.display = "none";
     }
   }
   renderBookings();
 }
 
-if (openAuthBtn) openAuthBtn.addEventListener("click", () => (authModal.style.display = "flex"));
+if (openAuthBtn) openAuthBtn.addEventListener("click", () => { setAuthMode(false); authModal.style.display = "flex"; });
 if (closeAuthBtn) closeAuthBtn.addEventListener("click", () => (authModal.style.display = "none"));
 if (logoutBtn) logoutBtn.addEventListener("click", () => auth.signOut());
 
 auth.onAuthStateChanged((user) => {
   if (user) {
+    const savedAvatar = localStorage.getItem(`avatar_${user.uid}`);
     currentUser = {
       name: user.displayName || user.email.split("@")[0],
       contact: user.email,
       uid: user.uid,
+      avatar: savedAvatar || null,
     };
   } else {
     currentUser = null;
@@ -301,37 +377,61 @@ auth.onAuthStateChanged((user) => {
   updateAuthUI();
 });
 
+if (forgotPasswordBtn) {
+  forgotPasswordBtn.addEventListener("click", async () => {
+    const email = document.getElementById("auth-contact").value.trim();
+    if (!email || !email.includes("@")) {
+      alert("Digite seu e-mail cadastrado no campo acima para receber o link de recuperação!");
+      return;
+    }
+    try {
+      await auth.sendPasswordResetEmail(email);
+      alert("E-mail de recuperação enviado! Verifique sua caixa de entrada (e o spam).");
+    } catch (err) {
+      alert("Erro ao enviar e-mail: " + err.message);
+    }
+  });
+}
+
 if (authForm) {
   authForm.addEventListener("submit", async (e) => {
     e.preventDefault();
     const name = document.getElementById("auth-name").value.trim();
     let contact = document.getElementById("auth-contact").value.trim().toLowerCase();
     const password = document.getElementById("auth-password").value;
+    const avatarInput = document.getElementById("auth-avatar");
 
     if (!contact.includes("@")) {
       contact = `${contact}@basquetesbo.com`;
     }
 
     try {
-      await auth.signInWithEmailAndPassword(contact, password);
-    } catch (loginError) {
-      if (loginError.code === "auth/user-not-found" || loginError.code === "auth/invalid-credential") {
+      if (isRegisterMode) {
         if (!name) {
-          alert("Para criar uma conta nova, digite seu nome!");
+          alert("Digite seu nome para criar a conta!");
           return;
         }
         const cred = await auth.createUserWithEmailAndPassword(contact, password);
         await cred.user.updateProfile({ displayName: name });
-        currentUser = { name, contact, uid: cred.user.uid };
-        updateAuthUI();
-      } else {
-        alert("Erro ao entrar: " + loginError.message);
-        return;
-      }
-    }
 
-    authModal.style.display = "none";
-    authForm.reset();
+        if (avatarInput && avatarInput.files && avatarInput.files[0]) {
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            localStorage.setItem(`avatar_${cred.user.uid}`, ev.target.result);
+            currentUser = { name, contact, uid: cred.user.uid, avatar: ev.target.result };
+            updateAuthUI();
+          };
+          reader.readAsDataURL(avatarInput.files[0]);
+        }
+      } else {
+        await auth.signInWithEmailAndPassword(contact, password);
+      }
+
+      authModal.style.display = "none";
+      authForm.reset();
+    } catch (err) {
+      alert("Erro: " + err.message);
+    }
   });
 }
 

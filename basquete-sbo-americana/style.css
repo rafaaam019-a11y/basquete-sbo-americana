@@ -63,7 +63,8 @@ body {
 
 .map-layout {
     displey: flex;
-    height: calc(100vh - 110px);
+    flex-direction: row;
+    height: calc(100vh - 130px);
     gap: 16px;
 }
 
@@ -244,4 +245,24 @@ body {
     border-radius: 50%;
     object-fit: cover;
     border: 2px spçod #ff7a00;
+}
+
+.map-layout {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  height: calc(100vh - 140px);
+  gap: 16px;
+}
+
+.courts-sidebar {
+  width: 280px;
+  flex-shrink: 0;
+  overflow-y: auto;
+}
+
+#map {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
 }

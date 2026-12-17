@@ -1,4 +1,4 @@
-f<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="pt-BR">
 
 <head>
@@ -8,13 +8,16 @@ f<!DOCTYPE html>
     <link rel="stylesheet" href="style.css" />
 </head>
 
+<link rel="manifest" href="manifest.json" />
+
 <body>
     <header class="topbar">
         <h1>🏀 Basquete SBO & Americana 🏀</h1>
         <nav class="tabs">
             <button class="tab-btn active" data-tab="tab-mapa">🗺️ Mapa</button>
             <button class="tab-btn" data-tab="tab-agenda">📅 Jogos & Reservas</button>
-            <bu<button class="tab-btn" data-tab="tab-chat">💬 Chat & Dicas</button>
+            <button class="tab-btn" data-tab="tab-chat">💬 Chat & Dicas</button>
+            <button class="tab-btn" data-tab="tab-midia">📸 Fotos & Vídeos</button>
         </nav>
     </header>
 
@@ -30,17 +33,26 @@ f<!DOCTYPE html>
     <div id="auth-modal" class="modal" style="display: none;">
         <div class="modal-content">
             <span id="close-auth-btn" class="close-btn">&times;</span>
-            <h2 id="auth-title">Entrar ou Cadastrar</h2>
+
+            <div class="tabs" style="margin-bottom: 14px;">
+                <button type="button" id="mode-login-btn" class="tab-btn active">Entrar</button>
+                <button type="button" id="forgot-password-btn"
+                    style="background: none; border: none; color: #ff7a00; cursor: pointer; text-decoration: underline; margin-top: 6px;">
+                    Esqueci minha senha
+                </button>
+                <button type="button" id="mode-register-btn" class="tab-btn">Criar Conta</button>
+            </div>
+
             <form id="auth-form" class="card-form" style="flex-direction: column;">
-                <input type="file" id="auth-avatar" accept="image/*" />
-                <input type="text" id="auth-name" placeholder="Seu nome (para cadastro)" />
-                <input type="text" id="auth-contact" placeholder="E-mail ou Celular (ex: 19999999999)" required />
-                <input type="password" id="auth-password" placeholder="Senha" required />
-                <button type="submit">Continuar</button>
+                <div id="register-fields" style="display: none; flex-direction: column; gap: 10px;">
+                    <input type="text" id="auth-name" placeholder="Seu nome completo" />
+                    <input type="file" id="auth-avatar" accept="image/*" />
+                </div>
+
+                <input type="text" id="auth-contact" placeholder="E-mail ou Celular" required />
+                <input type="password" id="auth-password" placeholder="Senha (mín. 6 caracteres)" required />
+                <button type="submit" id="auth-submit-btn">Entrar</button>
             </form>
-            <p style="font-size: 0.85rem; color: #666;">
-                Se o e-mail/celular ainda não tiver conta, criaremos uma automaticamente para você!
-            </p>
         </div>
     </div>
 
@@ -101,25 +113,23 @@ f<!DOCTYPE html>
         </section>
     </main>
 
-      <!-- Firebase SDKs -->
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script>
-    const firebaseConfig = {
-      apiKey: "AIzaSyCfUvP-BxCApHZF37Mh2168-as0fbBzo4E",
-      authDomain: "basquete-sbo-americana.firebaseapp.com",
-      projectId: "basquete-sbo-americana",
-      storageBucket: "basquete-sbo-americana.firebasestorage.app",
-      messagingSenderId: "67821086837",
-      appId: "1:67821086837:web:23992ee2865257dbc6703c"
-    };
-    firebase.initializeApp(firebaseConfig);
-    const auth = firebase.auth();
-    const db = firebase.firestore();
-  </script>
-
-  <script src="app.js"></script>
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyCfUvP-BxCApHZF37Mh2168-as0fbBzo4E",
+            authDomain: "basquete-sbo-americana.firebaseapp.com",
+            projectId: "basquete-sbo-americana",
+            storageBucket: "basquete-sbo-americana.firebasestorage.app",
+            messagingSenderId: "67821086837",
+            appId: "1:67821086837:web:23992ee2865257dbc6703c"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+    </script>
 
     <script src="app.js"></script>
     <script async
